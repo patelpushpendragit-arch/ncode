@@ -1,0 +1,128 @@
+﻿@model UserRagistration.DTOs.ProductMasterUploadDto
+
+@{
+    ViewData["Title"] = "Product Master Excel Upload";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4">Product Master Excel Upload</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <p class="text-muted">
+                Upload an Excel workbook containing product master data.
+                Only .xlsx files up to 10 MB are accepted.
+            </p>
+
+            <p>
+                <strong>Required columns:</strong>
+                ProductCode, ProductName, Category, UnitPrice, Quantity
+            </p>
+
+            <form asp-controller="ProductMaster"
+                  asp-action="Upload"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="File"
+                           class="form-label">
+                        Select Excel File
+                    </label>
+
+                    <input asp-for="File"
+                           type="file"
+                           class="form-control"
+                           accept=".xlsx"
+                           required />
+
+                    <span asp-validation-for="File"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Upload and Validate
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div class="alert alert-danger" role="alert">
+            @Model.Message
+        </div>
+    }
+
+    @if (Model.Result != null)
+    {
+        var result = Model.Result;
+
+        <h4 class="mb-3">Upload Summary</h4>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-primary h-100">
+                    <div class="card-body">
+                        <h6>Records Processed</h6>
+                        <h3>@result.RecordsProcessed</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-success h-100">
+                    <div class="card-body">
+                        <h6>Successfully Imported</h6>
+                        <h3>@result.SuccessfullyImported</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-danger h-100">
+                    <div class="card-body">
+                        <h6>Rejected</h6>
+                        <h3>@result.Rejected</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (result.Errors.Count > 0)
+        {
+            <h4 class="mb-3">Rejected Records</h4>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Excel Row</th>
+                            <th>Product Code</th>
+                            <th>Error Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var error in result.Errors)
+                        {
+                            <tr>
+                                <td>@error.RowNumber</td>
+                                <td>@error.ProductCode</td>
+                                <td>@error.ErrorMessage</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-success">
+                All processed records were imported successfully.
+            </div>
+        }
+    }
+</div>

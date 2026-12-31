@@ -1,0 +1,88 @@
+﻿
+@model IEnumerable<UserRagistration.DTOs.ProductMasterDto>
+
+@{
+    ViewData["Title"] = "Product Master";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Product Master</h2>
+            <p class="text-muted mb-0">Manage your products and inventory.</p>
+        </div>
+ 
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    
+                </div>
+
+                <div class="col-md-6 text-md-end">
+                    <span class="text-muted">
+                        Total Products:
+                        <strong id="productCount">@Model.Count()</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="productTable">
+                    <thead class="table-light">
+                        <tr>
+                           
+                            <th>Product Code</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Quantity</th>
+                             
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Any())
+                        { 
+                            foreach (var product in Model)
+                            {
+                                <tr>
+                                     
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            @product.ProductCode
+                                        </span>
+                                    </td>
+                                    <td class="fw-semibold">@product.ProductName</td>
+                                    <td>@product.Category</td>
+                                    <td class="text-end">
+                                        @product.UnitPrice.ToString("N2")
+                                    </td>
+                                    <td class="text-end">@product.Quantity</td>
+                                    
+                                </tr>
+
+                                
+                            }
+                        }
+                        else
+                        {
+                            <tr id="emptyRow">
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    No products found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+             
+        </div>
+    </div>
+</div>
+
+ 

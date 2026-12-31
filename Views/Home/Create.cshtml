@@ -1,0 +1,101 @@
+﻿@model UserRagistration.DTOs.CreateUserDtos
+
+@{
+    ViewData["Title"] = "User Registration";
+}
+
+<h1>User Registration</h1>
+
+<div id="registration-success" class="alert alert-success d-none" role="status"></div>
+<div id="registration-error" class="alert alert-danger d-none" role="alert"></div>
+
+<form id="registration-form">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" autocomplete="name" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Mobile" class="form-label"></label>
+        <input asp-for="Mobile" class="form-control" autocomplete="tel" type="tel" />
+        <span asp-validation-for="Mobile" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ConfirmPassword" class="form-label"></label>
+        <input asp-for="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+    </div>
+
+    <button id="registration-button" type="submit" class="btn btn-primary">Register</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const registrationForm = document.getElementById('registration-form');
+        const registrationButton = document.getElementById('registration-button');
+        const registrationSuccess = document.getElementById('registration-success');
+        const registrationError = document.getElementById('registration-error');
+
+        registrationForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            registrationSuccess.classList.add('d-none');
+            registrationError.classList.add('d-none');
+
+            if (!registrationForm.reportValidity()) {
+                return;
+            }
+
+            registrationButton.disabled = true;
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fullName: registrationForm.elements.FullName.value,
+                        email: registrationForm.elements.Email.value,
+                        mobile: registrationForm.elements.Mobile.value,
+                        password: registrationForm.elements.Password.value,
+                        confirmPassword: registrationForm.elements.ConfirmPassword.value
+                    })
+                });
+
+                const result = await response.json();
+                if (!response.ok) {
+                    const validationMessages = result.errors
+                        ? Object.values(result.errors).flat()
+                        : [result.message || 'Registration failed. Please check your information.'];
+                    registrationError.textContent = validationMessages.join(' ');
+                    registrationError.classList.remove('d-none');
+                    return;
+                }
+
+                registrationForm.reset();
+                registrationSuccess.textContent = result.message || 'Registration successful.';
+                registrationSuccess.classList.remove('d-none');
+            } catch {
+                registrationError.textContent = 'Unable to contact the registration service. Please try again.';
+                registrationError.classList.remove('d-none');
+            } finally {
+                registrationButton.disabled = false;
+            }
+        });
+    </script>
+}

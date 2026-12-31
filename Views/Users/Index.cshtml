@@ -1,0 +1,92 @@
+﻿@{
+    ViewData["Title"] = "Users";
+}
+
+<h1>Users</h1>
+
+<div id="users-error" class="alert alert-danger d-none" role="alert"></div>
+<section id="current-user" class="card mb-4 d-none" aria-labelledby="current-user-title">
+    <div class="card-body">
+        <h2 id="current-user-title" class="h5">Logged-in user</h2>
+        <p class="mb-1"><strong>Name:</strong> <span id="current-user-name"></span></p>
+        <p class="mb-0"><strong>Email:</strong> <span id="current-user-email"></span></p>
+    </div>
+</section>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">Full name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Mobile</th>
+            </tr>
+        </thead>
+        <tbody id="users-table-body"></tbody>
+    </table>
+</div>
+<p id="users-empty" class="d-none">No users found.</p>
+<button id="logout-button" type="button" class="btn btn-outline-secondary">Logout</button>
+
+@section Scripts {
+    <script>
+        const tokenKey = 'userRegistrationAccessToken';
+        const errorMessage = document.getElementById('users-error');
+        const userTableBody = document.getElementById('users-table-body');
+        const emptyMessage = document.getElementById('users-empty');
+
+        function bindUsers(users) {
+            userTableBody.replaceChildren();
+
+            for (const user of users) {
+                const row = document.createElement('tr');
+                for (const value of [user.fullName, user.email, user.mobile]) {
+                    const cell = document.createElement('td');
+                    cell.textContent = value || '';
+                    row.appendChild(cell);
+                }
+                userTableBody.appendChild(row);
+            }
+
+            emptyMessage.classList.toggle('d-none', users.length > 0);
+        }
+
+        async function loadUsers() {
+            const token = localStorage.getItem(tokenKey);
+            if (!token) {
+                window.location.replace('/Home/Login');
+                return;
+            }
+
+            const response = await fetch('/api/users', {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                localStorage.removeItem(tokenKey);
+                window.location.replace('/Home/Login');
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error('Could not load users. Please try again.');
+            }
+
+            const result = await response.json();
+            document.getElementById('current-user-name').textContent = result.name || '';
+            document.getElementById('current-user-email').textContent = result.email || '';
+            document.getElementById('current-user').classList.remove('d-none');
+            bindUsers(Array.isArray(result.data) ? result.data : []);
+        }
+
+        document.getElementById('logout-button').addEventListener('click', () => {
+            localStorage.removeItem(tokenKey);
+            window.location.replace('/Home/Login');
+        });
+
+        loadUsers().catch(() => {
+            errorMessage.textContent = 'Unable to contact the users service. Please try again.';
+            errorMessage.classList.remove('d-none');
+        });
+    </script>
+}
